@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Greenwood Academy | Official Portal & Records</title>
+  <style>
+    :root {
+      --primary: #1e3a8a;
+      --secondary: #2563eb;
+      --accent: #10b981;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    /* --- LOGIN OVERLAY --- */
+    #login-screen {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(135deg, #0f172a, #1e3a8a);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+      padding: 20px;
+    }
+
+    .login-box {
+      background: var(--card);
+      padding: 2.5rem;
+      border-radius: 12px;
+      width: 100%;
+      max-width: 400px;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3);
+      text-align: center;
+    }
+
+    .login-box h2 {
+      color: var(--primary);
+      margin-bottom: 0.5rem;
+    }
+
+    .login-box p {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .login-box input {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      margin-bottom: 1rem;
+      font-size: 1rem;
+    }
+
+    .login-box button {
+      width: 100%;
+      padding: 12px;
+      background: var(--secondary);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .login-box button:hover {
+      background: var(--primary);
+    }
+
+    #error-msg {
+      color: #dc2626;
+      font-size: 0.85rem;
+      margin-top: 0.75rem;
+      display: none;
+    }
+
+    /* --- MAIN WEBSITE --- */
+    #main-portal {
+      display: none;
+    }
+
+    header {
+      background: var(--primary);
+      color: white;
+      padding: 1rem 5%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .logo {
+      font-size: 1.4rem;
+      font-weight: 700;
+    }
+
+    nav {
+      display: flex;
+      gap: 1.5rem;
+      align-items: center;
+    }
+
+    nav a {
+      color: #e2e8f0;
+      text-decoration: none;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    nav a:hover, nav a.active {
+      color: white;
+      text-decoration: underline;
+    }
+
+    .logout-btn {
+      background: #dc2626;
+      color: white;
+      border: none;
+      padding: 6px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .container {
+      max-width: 1150px;
+      margin: 2rem auto;
+      padding: 0 20px;
+    }
+
+    .section {
+      display: none;
+    }
+
+    .section.active {
+      display: block;
+    }
+
+    /* --- STATS CARDS --- */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 2rem;
+    }
+
+    .stat-card {
+      background: var(--card);
+      padding: 1.5rem;
+      border-radius: 10px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+      border-left: 4px solid var(--secondary);
+    }
+
+    .stat-card h3 {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .stat-card .number {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-top: 0.25rem;
+    }
+
+    /* --- CONTENT CARDS & TABLES --- */
+    .card {
+      background: var(--card);
+      padding: 1.5rem;
+      border-radius: 10px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+      margin-bottom: 1.5rem;
+    }
+
+    .card h2 {
+      color: var(--primary);
+      margin-bottom: 1rem;
+      font-size: 1.25rem;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 0.5rem;
+    }
+
+    /* --- PERFORMANCE BARS --- */
+    .progress-item {
+      margin-bottom: 1rem;
+    }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 600;
+      margin-bottom: 4px;
+      font-size: 0.95rem;
+    }
+
+    .progress-bar {
+      background: #e2e8f0;
+      height: 12px;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      background: var(--accent);
+      height: 100%;
+    }
+
+    /* --- TABLES --- */
+    .search-input {
+      width: 100%;
+      max-width: 350px;
+      padding: 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      margin-bottom: 1rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 12px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    th {
+      background: #f8fafc;
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .badge-green { background: #dcfce7; color: #166534; }
+    .badge-blue { background: #dbeafe; color: #1e40af; }
+    .badge-amber { background: #fef3c7; color: #92400e; }
+
+    /* --- ACTIVITY GRID --- */
+    .activity-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .activity-item {
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 1.25rem;
+    }
+
+    .activity-date {
+      font-size: 0.8rem;
+      color: var(--secondary);
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. PASSWORD GATE -->
+  <div id="login-screen">
+    <div class="login-box">
+      <h2>🔒 Greenwood Academy</h2>
+      <p>Restricted School Records & Performance Portal. Enter access password to continue.</p>
+      <input type="password" id="password-input" placeholder="Enter password (try: school2026)">
+      <button onclick="checkPassword()">Unlock Portal</button>
+      <div id="error-msg">Incorrect password. Please try again.</div>
+    </div>
+  </div>
+
+  <!-- 2. MAIN SCHOOL PORTAL -->
+  <div id="main-portal">
+    <header>
+      <div class="logo">🎓 Greenwood Academy Portal</div>
+      <nav>
+        <a class="nav-link active" onclick="showTab('overview', this)">Overview</a>
+        <a class="nav-link" onclick="showTab('performance', this)">School Performance</a>
+        <a class="nav-link" onclick="showTab('activities', this)">Activities Done</a>
+        <a class="nav-link" onclick="showTab('records', this)">School Records</a>
+        <button class="logout-btn" onclick="logout()">Lock</button>
+      </nav>
+    </header>
+
+    <div class="container">
+
+      <!-- TAB 1: OVERVIEW -->
+      <div id="overview" class="section active">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <h3>Total Enrolled Students</h3>
+            <div class="number">1,240</div>
+          </div>
+          <div class="stat-card">
+            <h3>Teaching Staff</h3>
+            <div class="number">68</div>
+          </div>
+          <div class="stat-card">
+            <h3>National Exam Mean</h3>
+            <div class="number">84.6%</div>
+          </div>
+          <div class="stat-card">
+            <h3>Activities Completed (2026)</h3>
+            <div class="number">24</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>School Profile & Administration</h2>
+          <p><strong>Motto:</strong> Excellence Through Discipline and Innovation.</p>
+          <p><strong>Accreditation Status:</strong> Fully Accredited National Center of Excellence (Code: GWA-4092).</p>
+          <p><strong>Principal:</strong> Dr. Sarah Jenkins | <strong>Academic Dean:</strong> Mr. David Ochieng</p>
+        </div>
+      </div>
+
+      <!-- TAB 2: SCHOOL PERFORMANCE -->
+      <div id="performance" class="section">
+        <div class="card">
+          <h2>2026 Academic Performance by Subject</h2>
+          <div class="progress-item">
+            <div class="progress-label"><span>Mathematics</span><span>88%</span></div>
+            <div class="progress-bar"><div class="progress-fill" style="width: 88%;"></div></div>
+          </div>
+          <div class="progress-item">
+            <div class="progress-label"><span>Sciences (Physics, Chemistry, Biology)</span><span>85%</span></div>
+            <div class="progress-bar"><div class="progress-fill" style="width: 85%;"></div></div>
+          </div>
+          <div class="progress-item">
+            <div class="progress-label"><span>Languages & Literature</span><span>82%</span></div>
+            <div class="progress-bar"><div class="progress-fill" style="width: 82%;"></div></div>
+          </div>
+          <div class="progress-item">
+            <div class="progress-label"><span>Computer Studies & ICT</span><span>92%</span></div>
+            <div class="progress-bar"><div class="progress-fill" style="width: 92%;"></div></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Historical National Exam Trends</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Year</th>
+                <th>Candidates</th>
+                <th>Pass Rate</th>
+                <th>Mean Grade</th>
+                <th>Regional Rank</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>2025</td>
+                <td>310</td>
+                <td>98.4%</td>
+                <td>B+ (84.6%)</td>
+                <td>#2 in Region</td>
+              </tr>
+              <tr>
+                <td>2024</td>
+                <td>295</td>
+                <td>96.9%</td>
+                <td>B (81.2%)</td>
+                <td>#4 in Region</td>
+              </tr>
+              <tr>
+                <td>2023</td>
+                <td>280</td>
+                <td>95.0%</td>
